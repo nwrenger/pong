@@ -328,6 +328,7 @@
 		--vis-tooltip-padding: 6px 10px;
 		--vis-tooltip-border-radius: 8px;
 		--vis-tooltip-box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+		--vis-axis-tick-color: var(--color-surface-200);
 	}
 	.chart-stack :global(.unovis-xy-container.chart-layer) {
 		position: absolute;
