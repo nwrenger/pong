@@ -1,0 +1,95 @@
+use tracing::error;
+
+use super::Ping;
+
+use std::fs::{self, read_dir};
+use std::path::Path;
+
+fn is_log_file(name: &str) -> bool {
+    name.len() == 10 && name.ends_with(".txt") && name[0..6].chars().all(char::is_numeric)
+}
+
+/// Returns the filenames of the log files in alphabetical order
+pub fn log_files(dir: &Path) -> Vec<String> {
+    if let Ok(files) = read_dir(dir) {
+        let mut files: Vec<_> = files
+            .filter_map(|s| s.map(|s| s.file_name().to_string_lossy().into_owned()).ok())
+            .filter(|name| is_log_file(name))
+            .collect();
+        files.sort_unstable();
+        files
+    } else {
+        Vec::new()
+    }
+}
+
+/// Parses the log files and returns the pings for the given range.
+/// `start` is the earliest timestamp, `end` is the latest.
+pub fn read_log<P: AsRef<Path>>(
+    log_dir: P,
+    offset: usize,
+    count: usize,
+    start: i64,
+    end: i64,
+) -> Vec<Ping> {
+    let (newer, older) = if end == 0 || start > end {
+        (start, end)
+    } else {
+        (end, start)
+    };
+
+    read_log_all(log_dir.as_ref())
+        .skip_while(|ping| newer != 0 && ping.time >= newer)
+        .skip(offset)
+        .take(count)
+        .take_while(|ping| older == 0 || ping.time >= older)
+        .collect()
+}
+
+/// Returns an iterator over the past pings from the log files
+fn read_log_all(log_dir: &Path) -> impl Iterator<Item = Ping> {
+    let log_dir_buf = log_dir.to_owned();
+    let mut files = log_files(log_dir);
+    files.reverse();
+    files
+        .into_iter()
+        .flat_map(move |file| read_log_file(&log_dir_buf, Path::new(&file)).into_iter())
+}
+
+/// Parses the logfile and returns the pings
+fn read_log_file(log_dir: &Path, file: &Path) -> Vec<Ping> {
+    let filename = log_dir.join(file);
+    if let Ok(input) = fs::read_to_string(&filename) {
+        parse(&input)
+    } else {
+        error!("Error opening file {:?}\n", filename);
+        Vec::new()
+    }
+}
+
+fn parse(input: &str) -> Vec<Ping> {
+    let mut result = input
+        .lines()
+        .map(str::parse)
+        .collect::<Result<Vec<Ping>, ()>>()
+        .unwrap_or_default();
+    result.reverse();
+    result
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_parse() {
+        assert_eq!(
+            parse("1626457680 11.5\n1626457740 1000\n1626462480 13.9\n"),
+            vec![
+                Ping::new(1626462480, 13.9),
+                Ping::new(1626457740, 1000.0),
+                Ping::new(1626457680, 11.5),
+            ]
+        );
+    }
+}
