@@ -165,7 +165,7 @@
 	<title>Pong</title>
 	<meta
 		name="description"
-		content="Key metrics of the internal network and the system it's running on."
+		content="Self-hosted network monitoring dashboard for latency, packet loss, and host system metrics."
 	/>
 	<link rel="canonical" href="http://192.168.177.11/" />
 </svelte:head>
