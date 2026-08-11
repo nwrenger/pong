@@ -165,4 +165,4 @@ Please open issues or PRs on [GitHub](https://github.com/nwrenger/pong/issues).
 
 ## License
 
-This project is licensed under the **LGPLv3 License**. See [LICENSE](https://github.com/nwrenger/pong/blob/main/LICENSE) for details.
+This project is licensed under the **AGPLv3 License**. See [LICENSE](https://github.com/nwrenger/pong/blob/main/LICENSE) for details.
